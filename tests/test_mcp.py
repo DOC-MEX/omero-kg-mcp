@@ -205,7 +205,8 @@ ORDER BY DESC(?geolocated_images)
 
             print(result)
 
-            # Confirm QLever parser errors reach the MCP tool response.
+            # Confirm QLever parser errors reach the MCP tool response. 
+            # syntax error: missing SELECT variable.
             print("\n8. Invalid SPARQL query (expected error):")
             result = await session.call_tool(
                 "query_knowledge_graph",
@@ -219,6 +220,21 @@ ORDER BY DESC(?geolocated_images)
             assert isinstance(error.get("metadata"), dict), error
             print(f"  OK: {error['message']}")
             print(f"  Parser metadata: {error['metadata']}")
+
+            # simple correctness check: QLever reports an undeclared SPARQL prefix.
+            # Deliverately omitting: PREFIX core: <https://ld.openmicroscopy.org/core/>
+            print("\n9. Missing PREFIX declaration (expected error):")
+            result = await session.call_tool(
+                "query_knowledge_graph",
+                arguments={"sparql": "SELECT ?image WHERE { ?image a core:Image . } LIMIT 5"},
+            )
+            error = json.loads(result.content[0].text)
+            assert error.get("success") is False, error
+            assert error.get("error_type") == "sparql_query_error", error
+            assert error.get("http_status") == 400, error
+            assert error.get("message"), error
+            print(f"  OK: {error['message']}")
+            print(f"  Parser metadata: {error.get('metadata', {})}")
 
             if resource_failures:
                 raise RuntimeError(f"{resource_failures} MCP Resource check(s) failed")

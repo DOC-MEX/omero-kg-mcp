@@ -316,34 +316,18 @@ curl -s \
 
 ## Testing the MCP server
 
-The included test client connects directly to the MCP endpoint and:
+The lightweight `tests/test_mcp.py` script provides a **direct MCP smoke test**, without an AI model or the web interface. Its purpose is to verify that the MCP endpoint is reachable and that the tools, schema Resources, and QLever error reporting work before investigating agent behavior.
 
-1. Initializes an MCP session.
-2. Lists the available tools.
-3. Calls native OMERO tools.
-4. Calls custom REST API tools.
-5. Tests a dynamic SPARQL query.
+The script initializes an MCP session, lists the seven tools, and reads all four schema Resources (`full`, `geolocation`, `hierarchy`, `imaging`). It then exercises native OMERO and Knowledge Graph tools, executes one valid SPARQL query, and deliberately submits two invalid queries to verify that QLever reports **a SELECT syntax error** and **an undeclared `PREFIX`** with useful diagnostic messages. An error is expected for those last two tests; successful error reporting is a passing result.
 
-Run it while `server.py` is running:
+From the `tests/` directory, run:
 
 ```bash
 python test_mcp.py
 ```
 
-The script `test_mcp.py` tests the MCP server directly, without using an AI agent.
+To switch between Evolomero, NFDI4BIOIMAGE and a local MCP server, edit `MCP_URL` near the top of the script. Image and dataset test IDs may also need to be adapted for the selected repository. This is a basic integration/health check, **not an evaluation of LLM-generated SPARQL correctness**.
 
-```text
-Native OMERO API tools:
-get_omero_image_metadata
-get_omero_repository_statistics
-get_omero_dataset
-
-Knowledge Graph REST API tools:
-get_image_details
-find_images_near_location
-get_geolocation_statistics
-query_knowledge_graph
-```
 ## Testing the MCP server with an AI agent
 
 The script `test_AI.py` provides a test of the MCP server using an AI agent.
